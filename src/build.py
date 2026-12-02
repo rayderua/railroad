@@ -9,8 +9,12 @@ relative, so the site works under any path (a project page `user.github.io/<repo
 user page or a custom domain).
 
 Everything it needs is vendored under `lib/` (the data layer and a snapshot of the game
-config), so this folder is self-contained and builds on its own. Game names are rendered
-in English.
+config), so this folder is self-contained and builds on its own.
+
+The site is built in every language the game ships (17): the default (English) at the
+site root, each other language under /<code>/ (e.g. /de/, /ru/). Game text comes from the
+client's own localisation table; the wiki's own interface strings are translated through
+lib/web/locales/<lang>.json. A language switcher links the same page across languages.
 
 usage:  build.py [out-dir]        (default: ../site; GitHub Pages publishes it via Actions)
 """
@@ -74,7 +78,45 @@ def env():
         autoescape=True, trim_blocks=True, lstrip_blocks=True)
     e.filters.update(num=num, dur=dur, imgpath=imgpath)
     e.globals.update(game_version=client_version())
+    i18n.install(e)   # _(), gettext(), ngettext() translate to the active UI language
     return e
+
+
+DEFAULT_LANG = "en"
+
+
+def site_languages():
+    """(code, native name) for every language, English first, then the rest."""
+    order = ["en", "ru"] + [c for c in i18n.GAME_LANGS if c not in ("en", "ru")]
+    return [(c, i18n.GAME_LANGS[c]) for c in order]
+
+
+def activate(code):
+    """Make `code` the active language: its own interface if we translate it, else
+    English interface, and the game's own text in that language."""
+    i18n.activate(code if code in i18n.UI_LANGS else "en", code)
+
+
+def js_strings():
+    """Interface strings the client-side scripts need, translated to the active language."""
+    return {
+        "exp_n": i18n._("%(n)s exp"),
+        "reached": i18n._("reached"),
+        "open": i18n._("open"),
+        "opens_at": i18n._("opens at %(lvl)s"),
+        "from_to": i18n._("from level %(a)s to level %(b)s"),
+        "in_level": i18n._("%(done)s / %(total)s exp in level %(lvl)s"),
+    }
+
+
+def switch_urls(root, segments):
+    """Where the current page lives in each language, relative to this page."""
+    tail = ("/".join(segments) + "/") if segments else ""
+    urls = []
+    for code, name in site_languages():
+        prefix = "" if code == DEFAULT_LANG else code + "/"
+        urls.append({"code": code, "name": name, "url": (root + prefix + tail) or "./"})
+    return urls
 
 
 # pages: (output segments, template, context builder). The output path is
@@ -134,15 +176,22 @@ def build(out):
         shutil.rmtree(out)
     os.makedirs(out)
     count = 0
-    for segments, template, make_context in pages():
-        root = "../" * len(segments)  # relative path from this page to the site root
-        ctx = {"root": root, "page": "/".join(segments), **make_context()}
-        rendered = jenv.get_template(template).render(**ctx)
-        path = os.path.join(out, *segments, "index.html")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(rendered)
-        count += 1
+    for code, _name in site_languages():
+        activate(code)
+        lang_prefix = () if code == DEFAULT_LANG else (code,)
+        for segments, template, make_context in pages():
+            full = lang_prefix + segments
+            root = "../" * len(full)         # from this page to the site root (assets, img)
+            base = root + ("" if code == DEFAULT_LANG else code + "/")  # to this language's root
+            ctx = {"root": root, "base": base, "lang": code,
+                   "langs": switch_urls(root, segments), "page": "/".join(segments),
+                   "js_i18n": json.dumps(js_strings(), ensure_ascii=False), **make_context()}
+            rendered = jenv.get_template(template).render(**ctx)
+            path = os.path.join(out, *full, "index.html")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(rendered)
+            count += 1
 
     assets = os.path.join(out, "assets")
     shutil.copytree(os.path.join(HERE, "assets"), assets)
@@ -155,7 +204,7 @@ def build(out):
             images += len(os.listdir(dst))
     open(os.path.join(out, ".nojekyll"), "w").close()  # serve files starting with _ as-is
 
-    print(f"built {count} pages, {images} images -> {out}")
+    print(f"built {count} pages in {len(site_languages())} languages, {images} images -> {out}")
 
 
 if __name__ == "__main__":

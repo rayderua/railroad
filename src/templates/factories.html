@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% from "_macros.html" import resource, cost with context %}
-{% block title %}Factories &middot; RailRoad Wiki{% endblock %}
+{% block title %}{{ _('Factories') }} &middot; {{ _('RailRoad Wiki') }}{% endblock %}
 {% block content %}
-<nav class="small mb-1"><a href="{{ root }}">Wiki</a> /</nav>
-<h1 class="h3">Factories</h1>
-<p class="text-secondary small mb-3">A factory turns resources into other resources by its recipes. Extra slots let it queue more batches and keep more finished ones; they are bought with tools.</p>
+<nav class="small mb-1"><a href="{{ base }}">{{ _('Wiki') }}</a> /</nav>
+<h1 class="h3">{{ _('Factories') }}</h1>
+<p class="text-secondary small mb-3">{{ _('A factory turns resources into other resources by its recipes. Extra slots let it queue more batches and keep more finished ones; they are bought with tools.') }}</p>
 {% for f in factories %}
 <details class="rr-fold card mb-2" id="factory-{{ f.id }}">
   <summary class="d-flex flex-wrap align-items-center gap-2 p-2">
@@ -12,16 +12,16 @@
     {% if f.picture %}<img src="{{ root }}img/{{ f.picture | imgpath }}" width="40" height="40" class="rr-building" alt="" loading="lazy">{% endif %}
     <div class="me-auto">
       <b>{{ f.name }}</b>
-      <div class="small text-secondary">{% if f.event %}event: {{ f.event }}{% else %}opens at level {{ f.level }}{% endif %} &middot; {{ f.recipes | length }} recipes</div>
+      <div class="small text-secondary">{% if f.event %}{{ _('event: %(name)s', name=f.event) }}{% else %}{{ _('opens at level %(lvl)s', lvl=f.level) }}{% endif %} &middot; {{ _('%(n)s recipes', n=f.recipes | length) }}</div>
     </div>
-    <span class="small text-secondary">all slots:</span> {{ cost(f.total) }}
+    <span class="small text-secondary">{{ _('all slots:') }}</span> {{ cost(f.total) }}
   </summary>
   <div class="card-body pt-0">
     <div class="row g-4">
       <div class="col-xl-7">
-        <h2 class="h6">Recipes</h2>
+        <h2 class="h6">{{ _('Recipes') }}</h2>
         <div class="table-responsive"><table class="table table-sm align-middle mb-0">
-          <thead><tr><th>Produces</th><th>Made from</th><th>Time</th></tr></thead>
+          <thead><tr><th>{{ _('Produces') }}</th><th>{{ _('Made from') }}</th><th>{{ _('Time') }}</th></tr></thead>
           <tbody>
           {% for r in f.recipes %}
           <tr><td>{{ resource(r.output.resource, r.output.amount) }}</td>
@@ -31,13 +31,13 @@
           </tbody></table></div>
       </div>
       <div class="col-xl-5">
-        <h2 class="h6">Slots</h2>
+        <h2 class="h6">{{ _('Slots') }}</h2>
         <div class="table-responsive"><table class="table table-sm align-middle mb-0">
-          <thead><tr><th>Level</th><th class="text-end">Queue</th><th class="text-end">Finished</th><th>Next level costs</th></tr></thead>
+          <thead><tr><th>{{ _('Level') }}</th><th class="text-end">{{ _('Queue') }}</th><th class="text-end">{{ _('Finished') }}</th><th>{{ _('Next level costs') }}</th></tr></thead>
           <tbody>
           {% for s in f.slots %}
           <tr><td>{{ s.level }}</td><td class="text-end">{{ s.queue }}</td><td class="text-end">{{ s.output }}</td>
-            <td>{% if loop.last %}<span class="text-secondary">maximum</span>{% else %}{{ cost(s.cost) }}{% endif %}</td></tr>
+            <td>{% if loop.last %}<span class="text-secondary">{{ _('maximum') }}</span>{% else %}{{ cost(s.cost) }}{% endif %}</td></tr>
           {% endfor %}
           </tbody></table></div>
       </div>

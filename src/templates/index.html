@@ -1,24 +1,24 @@
 {% extends "base.html" %}
-{% block title %}RailRoad Empire Wiki{% endblock %}
+{% block title %}{{ _('RailRoad Empire Wiki') }}{% endblock %}
 {% block content %}
-<h1 class="h3 mb-1">RailRoad Empire Wiki</h1>
-<p class="text-secondary mb-4">A reference built from the game client itself, so the numbers match the game. No login, nothing to install.</p>
+<h1 class="h3 mb-1">{{ _('RailRoad Empire Wiki') }}</h1>
+<p class="text-secondary mb-4">{{ _('A reference built from the game client itself, so the numbers match the game. No login, nothing to install.') }}</p>
 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
   {% for href, icon, title, line, desc in [
-      ('tasks/', 'bi-list-check', 'Story tasks', tasks_total ~ ' tasks in ' ~ projects ~ ' projects',
-       'Deliveries of every region: resources, amounts, time limits, rewards, and the graph of which project opens after which.'),
-      ('factories/', 'bi-building-gear', 'Factories', factories ~ ' factories',
-       'What each factory produces from what and how fast, and what its extra slots cost.'),
-      ('mines/', 'bi-minecart-loaded', 'Mines', mines ~ ' mines',
-       'Mines, quarries and other resource points by region: capacity, refill rate and upgrade costs.'),
-      ('warehouse/', 'bi-box-seam', 'Warehouse', storage_levels ~ ' levels',
-       'Warehouse capacity by level, the player level each upgrade needs and its price.'),
-      ('repair/', 'bi-tools', 'Repair stations', stations ~ ' stations',
-       'Repair stations of the regions: slots, repair speed and upgrade costs.'),
-      ('levels/', 'bi-calculator', 'Level calculator', max_level ~ ' levels',
-       'Experience to any level, which region each level unlocks, and how far your tools go.'),
+      ('tasks/', 'bi-list-check', _('Story tasks'), _('%(n)s tasks in %(p)s projects', n=tasks_total, p=projects),
+       _('Deliveries of every region: resources, amounts, time limits, rewards, and the graph of which project opens after which.')),
+      ('factories/', 'bi-building-gear', _('Factories'), _('%(n)s factories', n=factories),
+       _('What each factory produces from what and how fast, and what its extra slots cost.')),
+      ('mines/', 'bi-minecart-loaded', _('Mines'), _('%(n)s mines', n=mines),
+       _('Mines, quarries and other resource points by region: capacity, refill rate and upgrade costs.')),
+      ('warehouse/', 'bi-box-seam', _('Warehouse'), _('%(n)s levels', n=storage_levels),
+       _('Warehouse capacity by level, the player level each upgrade needs and its price.')),
+      ('repair/', 'bi-tools', _('Repair stations'), _('%(n)s stations', n=stations),
+       _('Repair stations of the regions: slots, repair speed and upgrade costs.')),
+      ('levels/', 'bi-calculator', _('Level calculator'), _('%(n)s levels', n=max_level),
+       _('Experience to any level, which region each level unlocks, and how far your tools go.')),
   ] %}
-  <div class="col"><a class="card h-100 text-decoration-none" href="{{ root }}{{ href }}"><div class="card-body">
+  <div class="col"><a class="card h-100 text-decoration-none" href="{{ base }}{{ href }}"><div class="card-body">
     <div class="d-flex align-items-center gap-2 mb-1"><i class="bi {{ icon }} fs-4 text-primary"></i><span class="fs-5 fw-semibold text-body">{{ title }}</span></div>
     <div class="small text-secondary mb-1">{{ line }}</div>
     <div class="small text-body">{{ desc }}</div>

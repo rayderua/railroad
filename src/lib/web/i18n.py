@@ -10,14 +10,17 @@ import contextvars
 import json
 import os
 
-UI_LANGS = {"en": "English", "ru": "Русский", "uk": "Українська"}
 GAME_LANGS = {
     "en": "English", "ru": "Русский", "de": "Deutsch", "fr": "Français", "es": "Español",
     "es-419": "Español (Latinoamérica)", "it": "Italiano", "pl": "Polski", "pt": "Português",
     "pt-BR": "Português (Brasil)", "tr": "Türkçe", "id": "Bahasa Indonesia", "vi": "Tiếng Việt",
     "th": "ไทย", "ja": "日本語", "ko": "한국어", "zh": "简体中文",
 }
-GAME_LANG_OF_UI = {"en": "en", "ru": "ru", "uk": "ru"}
+# The wiki is built in every game language, so each one is also an interface language;
+# Ukrainian is offered as an interface language with Russian game text (the game has no uk).
+UI_LANGS = {**GAME_LANGS, "uk": "Українська"}
+# Interface language -> game language for its texts (same code, except uk uses ru).
+GAME_LANG_OF_UI = {**{c: c for c in GAME_LANGS}, "uk": "ru"}
 
 _DIR = os.path.join(os.path.dirname(__file__), "locales")
 _ui = contextvars.ContextVar("ui_lang", default="en")

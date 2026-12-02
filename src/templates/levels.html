@@ -1,37 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Level calculator &middot; RailRoad Wiki{% endblock %}
+{% block title %}{{ _('Level calculator') }} &middot; {{ _('RailRoad Wiki') }}{% endblock %}
 {% block content %}
-<nav class="small mb-1"><a href="{{ root }}">Wiki</a> /</nav>
-<h1 class="h3">Level calculator</h1>
-<p class="text-secondary small mb-3">Experience to reach a level, from the game's level table ({{ max_level }} levels). In the game experience is counted inside the current level and starts again from zero at every level up.</p>
+<nav class="small mb-1"><a href="{{ base }}">{{ _('Wiki') }}</a> /</nav>
+<h1 class="h3">{{ _('Level calculator') }}</h1>
+<p class="text-secondary small mb-3">{{ _('Experience to reach a level, from the game\'s level table (%(n)s levels). In the game experience is counted inside the current level and starts again from zero at every level up.', n=max_level) }}</p>
 
 <form class="row g-2 align-items-end mb-3" onsubmit="return false">
-  <div class="col-auto"><label class="form-label small mb-0">Level</label>
+  <div class="col-auto"><label class="form-label small mb-0">{{ _('Level') }}</label>
     <input type="number" min="1" max="{{ max_level }}" id="c-level" value="1" class="form-control form-control-sm" style="width:7rem"></div>
-  <div class="col-auto"><label class="form-label small mb-0">Experience in level</label>
+  <div class="col-auto"><label class="form-label small mb-0">{{ _('Experience in level') }}</label>
     <input type="number" min="0" id="c-exp" value="0" class="form-control form-control-sm" style="width:9rem"></div>
-  <div class="col-auto"><label class="form-label small mb-0">Target level</label>
+  <div class="col-auto"><label class="form-label small mb-0">{{ _('Target level') }}</label>
     <input type="number" min="1" max="{{ max_level }}" id="c-target" value="40" class="form-control form-control-sm" style="width:7rem"></div>
 </form>
 
 <div class="row g-3 mb-4">
   <div class="col-md-6"><div class="card h-100"><div class="card-body">
-    <div class="text-secondary small">Experience needed</div>
+    <div class="text-secondary small">{{ _('Experience needed') }}</div>
     <div class="fs-3 fw-semibold" id="c-need">—</div>
     <div class="small text-secondary" id="c-from">—</div>
   </div></div></div>
   <div class="col-md-6"><div class="card h-100"><div class="card-body">
-    <div class="text-secondary small">Current level progress</div>
+    <div class="text-secondary small">{{ _('Current level progress') }}</div>
     <div class="progress rr-bar my-2"><div class="progress-bar" id="c-bar" style="width:0%"></div></div>
     <div class="small" id="c-progress">—</div>
   </div></div></div>
 </div>
 
-<h2 class="h5">Main regions</h2>
-<p class="text-secondary small">Experience from your current level (above) to the level each region opens at.</p>
+<h2 class="h5">{{ _('Main regions') }}</h2>
+<p class="text-secondary small">{{ _('Experience from your current level (above) to the level each region opens at.') }}</p>
 <div class="table-responsive mb-4">
 <table class="table table-sm align-middle bg-body">
-  <thead><tr><th>Region</th><th class="text-end">Opens at level</th><th class="text-end">Experience to reach</th><th class="text-end">Experience from its tasks</th></tr></thead>
+  <thead><tr><th>{{ _('Region') }}</th><th class="text-end">{{ _('Opens at level') }}</th><th class="text-end">{{ _('Experience to reach') }}</th><th class="text-end">{{ _('Experience from its tasks') }}</th></tr></thead>
   <tbody>
   {% for r in regions %}
   <tr data-level="{{ r.level }}"><td>{{ r.name }}</td><td class="text-end">{{ r.level }}</td>
@@ -42,11 +42,11 @@
 </div>
 
 <details class="rr-fold">
-  <summary class="h5"><span class="rr-chev text-secondary">&#9662;</span> Full level table</summary>
-  <p class="text-secondary small">Experience to finish each level and the running total from level 1.</p>
+  <summary class="h5"><span class="rr-chev text-secondary">&#9662;</span> {{ _('Full level table') }}</summary>
+  <p class="text-secondary small">{{ _('Experience to finish each level and the running total from level 1.') }}</p>
   <div class="table-responsive">
   <table class="table table-sm table-hover bg-body">
-    <thead><tr><th>Level</th><th class="text-end">This level costs</th><th class="text-end">Total to reach it</th></tr></thead>
+    <thead><tr><th>{{ _('Level') }}</th><th class="text-end">{{ _('This level costs') }}</th><th class="text-end">{{ _('Total to reach it') }}</th></tr></thead>
     <tbody>
     {% for row in table %}
     <tr><td>{{ row.level }}</td><td class="text-end text-secondary">{{ row.exp | num }}</td><td class="text-end">{{ row.total | num }}</td></tr>

@@ -7,6 +7,9 @@
   const projects = [...document.querySelectorAll("#projects .rr-proj")];
   if (!projects.length) return;
 
+  const T = window.RRI18N || {};
+  const fmt = (tpl, vals) => String(tpl).replace(/%\((\w+)\)s/g, (_, k) => vals[k]);
+
   function apply() {
     const lvl = parseInt(level.value, 10);
     const res = resource.value;
@@ -23,7 +26,9 @@
       if (!isNaN(lvl)) {
         badge.classList.remove("d-none", "text-bg-secondary", "text-bg-success");
         badge.classList.add(locked ? "text-bg-secondary" : "text-bg-success");
-        badge.textContent = locked ? "opens at " + p.dataset.level : "open";
+        badge.textContent = locked
+          ? fmt(T.opens_at || "opens at %(lvl)s", {lvl: p.dataset.level})
+          : (T.open || "open");
       } else {
         badge.classList.add("d-none");
       }

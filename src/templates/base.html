@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-bs-theme="dark">
+<html lang="{{ lang }}" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}RailRoad Empire Wiki{% endblock %}</title>
-  <meta name="description" content="{% block description %}Reference for RailRoad Empire: story tasks, factory recipes, mines, warehouse and repair station upgrades, and a level calculator.{% endblock %}">
+  <title>{% block title %}{{ _('RailRoad Empire Wiki') }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ _('Reference for RailRoad Empire: story tasks, factory recipes, mines, warehouse and repair station upgrades, and a level calculator.') }}{% endblock %}">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="{{ root }}assets/wiki.css">
@@ -12,17 +12,27 @@
 <body class="bg-body-tertiary">
 <nav class="navbar navbar-expand-lg bg-body border-bottom sticky-top">
   <div class="container-xxl">
-    <a class="navbar-brand fw-bold" href="{{ root }}">RailRoad <span class="text-primary">Wiki</span></a>
+    <a class="navbar-brand fw-bold" href="{{ base }}">RailRoad <span class="text-primary">Wiki</span></a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
       <span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav ms-auto">
-        {% set links = [('tasks', 'bi-list-check', 'Story tasks'), ('factories', 'bi-building-gear', 'Factories'),
-                        ('mines', 'bi-minecart-loaded', 'Mines'), ('warehouse', 'bi-box-seam', 'Warehouse'),
-                        ('repair', 'bi-tools', 'Repair'), ('levels', 'bi-calculator', 'Levels')] %}
+        {% set links = [('tasks', 'bi-list-check', _('Story tasks')), ('factories', 'bi-building-gear', _('Factories')),
+                        ('mines', 'bi-minecart-loaded', _('Mines')), ('warehouse', 'bi-box-seam', _('Warehouse')),
+                        ('repair', 'bi-tools', _('Repair')), ('levels', 'bi-calculator', _('Levels'))] %}
         {% for slug, icon, label in links %}
-        <li class="nav-item"><a class="nav-link{{ ' active' if page.startswith(slug) }}" href="{{ root }}{{ slug }}/"><i class="bi {{ icon }}"></i> {{ label }}</a></li>
+        <li class="nav-item"><a class="nav-link{{ ' active' if page.startswith(slug) }}" href="{{ base }}{{ slug }}/"><i class="bi {{ icon }}"></i> {{ label }}</a></li>
         {% endfor %}
+        {% set cur = (langs | selectattr('code', 'equalto', lang) | first) %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-translate"></i> {{ cur.name }}</a>
+          <ul class="dropdown-menu dropdown-menu-end" style="max-height:70vh;overflow-y:auto">
+            {% for l in langs %}
+            <li><a class="dropdown-item{{ ' active' if l.code == lang }}" href="{{ l.url }}" lang="{{ l.code }}" hreflang="{{ l.code }}">{{ l.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
       </ul>
     </div>
   </div>
@@ -31,9 +41,10 @@
   {% block content %}{% endblock %}
 </main>
 <footer class="container-xxl py-4 text-secondary small border-top">
-  Built from the game client's own data. Not affiliated with Azur Interactive Games.
-  Numbers match the game{% if game_version %} version <b>{{ game_version }}</b>{% endif %} this site was built from.
+  {{ _("Built from the game client's own data. Not affiliated with Azur Interactive Games.") }}
+  {% if game_version %}{{ _('Data shown is from game version %(version)s.', version=game_version) }}{% endif %}
 </footer>
+<script>window.RRI18N = {{ js_i18n | safe }};</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ root }}assets/wiki.js"></script>
 {% block scripts %}{% endblock %}

@@ -27,8 +27,11 @@ rebuilds and deploys).
   src/
     build.py                    the static-site generator
     tools/extract_gamedata.py   refresh lib/web from a game APK
+    tools/make_locales.py       build the interface catalogs (lib/web/locales/)
+    tools/locales_src.json      authored interface translations (edit here)
     lib/web/                    data layer + game-config snapshot (self-contained)
-    templates/                  Jinja templates (own base; English)
+    lib/web/locales/            generated interface catalogs, one per language
+    templates/                  Jinja templates (own base; strings wrapped in _())
     assets/                     wiki.css + the JS (task filter, level calculator)
 ```
 
@@ -77,6 +80,25 @@ client, an account or any secret.
 The `<datapack.apk>` is the game's data-pack split (the one carrying the
 `baltimore_configs` bundle); the extractor reads the config and sprites straight out of
 it.
+
+## Languages
+
+The site is built in all **17 game languages**: English at the site root, each other
+language under `/<code>/` (e.g. `/de/`, `/ja/`), with a language switcher in the navbar.
+Game text (names, descriptions) comes from the client's own localisation table. The wiki's
+own interface strings are translated through `src/lib/web/locales/<lang>.json`, generated
+by `make_locales.py` from two sources: words the game already has (taken from its text
+table) and the sentences the wiki adds itself (authored in `src/tools/locales_src.json`).
+
+To change or add an interface translation, edit `src/tools/locales_src.json` and rerun:
+
+```
+.venv/bin/python src/tools/make_locales.py   # rewrites lib/web/locales/*.json
+.venv/bin/python src/build.py
+```
+
+`make_locales.py` keeps a translation only if its `%(...)s` placeholders match the English
+source (otherwise that string falls back to English), so a typo can't break a page.
 
 ## What is and isn't here
 

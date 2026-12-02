@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% from "_macros.html" import cost with context %}
-{% block title %}Warehouse &middot; RailRoad Wiki{% endblock %}
+{% block title %}{{ _('Warehouse') }} &middot; {{ _('RailRoad Wiki') }}{% endblock %}
 {% block content %}
-<nav class="small mb-1"><a href="{{ root }}">Wiki</a> /</nav>
-<h1 class="h3">Warehouse</h1>
-<p class="text-secondary small mb-3">The larger the warehouse capacity, the more resources it can hold. Each upgrade needs a player level and costs tools.</p>
+<nav class="small mb-1"><a href="{{ base }}">{{ _('Wiki') }}</a> /</nav>
+<h1 class="h3">{{ _('Warehouse') }}</h1>
+<p class="text-secondary small mb-3">{{ _('The larger the warehouse capacity, the more resources it can hold. Each upgrade needs a player level and costs tools.') }}</p>
 <div class="table-responsive"><table class="table table-sm table-hover align-middle bg-body">
-  <thead><tr><th>Level</th><th class="text-end">Capacity</th><th class="text-end">Player level</th>
-    <th>Costs</th><th>Total from level 1</th></tr></thead>
+  <thead><tr><th>{{ _('Level') }}</th><th class="text-end">{{ _('Capacity') }}</th><th class="text-end">{{ _('Player level') }}</th>
+    <th>{{ _('Costs') }}</th><th>{{ _('Total from level 1') }}</th></tr></thead>
   <tbody>
   {% for lv in levels %}
   <tr><td>{{ lv.level }}</td><td class="text-end">{{ lv.capacity | num }}</td><td class="text-end">{{ lv.player_level }}</td>
-    <td>{% if loop.first %}<span class="text-secondary">from the start</span>{% else %}{{ cost(lv.cost) }}{% endif %}</td>
+    <td>{% if loop.first %}<span class="text-secondary">{{ _('from the start') }}</span>{% else %}{{ cost(lv.cost) }}{% endif %}</td>
     <td>{{ cost(lv.spent) }}</td></tr>
   {% endfor %}
   </tbody></table></div>
