@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import resource, cost, task_graph %}
+{% from "_macros.html" import resource, cost, task_graph with context %}
 {% block title %}{{ name }} &middot; Story tasks &middot; RailRoad Wiki{% endblock %}
 {% block content %}
 <nav class="small mb-1"><a href="{{ root }}tasks/">Story tasks</a> /</nav>
