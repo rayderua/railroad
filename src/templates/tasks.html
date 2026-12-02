@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Story tasks &middot; RailRoad Wiki{% endblock %}
+{% block content %}
+<h1 class="h3">Story tasks</h1>
+<p class="text-secondary small mb-3">
+  {{ total | num }} tasks in {{ projects }} projects. A task is one delivery: bring an amount of a resource within a
+  time limit. A project is a chain of tasks from one person; it opens at its level once the one it follows is done.
+  A main region opens at its level once the region before it is completed.
+</p>
+
+<h2 class="h5">Main regions</h2>
+<div class="table-responsive mb-4">
+<table class="table table-sm table-hover align-middle bg-body">
+  <thead><tr><th>Region</th><th class="text-end">Opens at level</th><th class="text-end">Projects</th>
+    <th class="text-end">Tasks</th><th>Task levels</th><th class="text-end">Experience from tasks</th></tr></thead>
+  <tbody>
+  {% for r in main %}
+  <tr>
+    <td><a href="{{ root }}tasks/{{ r.id }}/">{{ r.name }}</a></td>
+    <td class="text-end">{{ r.unlock }}</td><td class="text-end">{{ r.projects }}</td><td class="text-end">{{ r.tasks }}</td>
+    <td>{{ r.levels[0] }}&ndash;{{ r.levels[1] }}</td><td class="text-end">{{ r.exp | num }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2 class="h5">Event regions</h2>
+<p class="text-secondary small">Maps of past and running events; they open with their event, not by level.</p>
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle bg-body">
+  <thead><tr><th>Event</th><th class="text-end">Projects</th><th class="text-end">Tasks</th>
+    <th class="text-end">Min level</th><th class="text-end">Experience from tasks</th></tr></thead>
+  <tbody>
+  {% for r in events %}
+  <tr>
+    <td><a href="{{ root }}tasks/{{ r.id }}/">{{ r.name }}</a></td>
+    <td class="text-end">{{ r.projects }}</td><td class="text-end">{{ r.tasks }}</td>
+    <td class="text-end">{{ r.levels[0] }}</td><td class="text-end">{{ r.exp | num }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

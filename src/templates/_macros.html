@@ -1,0 +1,39 @@
+{# Shared display helpers for the static wiki. `root` is the relative path to the site
+   root; images live under {{ root }}img/<folder>/<file>. #}
+
+{# A game resource with its picture: [icon] 160 Steel #}
+{% macro resource(r, amount=None) -%}
+<span class="text-nowrap">{% if r.picture %}<img src="{{ root }}img/{{ r.picture | imgpath }}" width="20" height="20" class="rr-res" alt="" loading="lazy"> {% endif %}{% if amount is not none %}<b>{{ amount | num }}</b> {% endif %}{{ r.name }}</span>
+{%- endmacro %}
+
+{# A price: [{resource, amount}] as icons with numbers; the name shows on hover #}
+{% macro cost(items) -%}
+{%- if items %}<span class="d-inline-flex flex-wrap gap-2">{% for c in items %}<span class="text-nowrap" title="{{ c.resource.name }}">{% if c.resource.picture %}<img src="{{ root }}img/{{ c.resource.picture | imgpath }}" width="20" height="20" class="rr-res" alt="{{ c.resource.name }}" loading="lazy"> {% else %}{{ c.resource.name }} {% endif %}<b>{{ c.amount | num }}</b></span>{% endfor %}</span>{% else %}<span class="text-secondary">&mdash;</span>{% endif -%}
+{%- endmacro %}
+
+{# Project dependency graph of a region (web/task_graph.layout). Nodes link to the
+   project's section on the same page. #}
+{% macro task_graph(graph) -%}
+<div class="rr-graph-wrap mb-2">
+<svg class="rr-graph" viewBox="0 0 {{ graph.width | round(0) | int }} {{ graph.height | round(0) | int }}"
+     width="{{ graph.width | round(0) | int }}" height="{{ graph.height | round(0) | int }}" role="img"
+     aria-label="Which projects open after which">
+  <defs>
+    <marker id="rr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" class="rr-g-arrowhead"/></marker>
+  </defs>
+  {% for e in graph.edges %}<path d="{{ e.d }}" class="rr-g-edge" marker-end="url(#rr-arrow)"/>{% endfor %}
+  {% for n in graph.nodes %}{% set p = n.project %}
+  <a href="#proj-{{ p.id }}">
+    <g class="rr-g-node" transform="translate({{ n.x | round(1) }},{{ n.y | round(1) }})">
+      <title>{{ p.name }} &middot; {{ p.person.name }} &middot; lvl {{ p.level }} &middot; {{ n.steps }} tasks &middot; {{ p.exp | num }} exp</title>
+      <rect width="{{ graph.node_w }}" height="{{ graph.node_h }}" rx="8"/>
+      <text x="10" y="22" class="rr-g-name">{{ p.name | truncate(25, True, '…', 0) }}</text>
+      <text x="10" y="42" class="rr-g-meta">lvl {{ p.level }} &middot; {{ n.steps }} tasks</text>
+    </g>
+  </a>
+  {% endfor %}
+</svg>
+</div>
+<p class="small text-secondary mb-3">Arrows: a project opens after the last task of the one it comes from.</p>
+{%- endmacro %}

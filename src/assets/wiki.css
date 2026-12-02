@@ -1,0 +1,33 @@
+/* Public RailRoad Empire wiki — standalone styles. */
+
+/* Collapsible sections: <details class="rr-fold"> with a <span class="rr-chev"> */
+details.rr-fold > summary { list-style: none; cursor: pointer; user-select: none; }
+details.rr-fold > summary::-webkit-details-marker { display: none; }
+details.rr-fold > summary .rr-chev { display: inline-block; transition: transform .15s; }
+details.rr-fold:not([open]) > summary .rr-chev { transform: rotate(-90deg); }
+.rr-proj > summary { padding: .5rem .75rem; }
+
+/* Game resources, persons (task givers) and buildings */
+.rr-res { object-fit: contain; vertical-align: -5px; }
+.rr-person { border-radius: .4rem; object-fit: cover; object-position: top; background: var(--bs-tertiary-bg); }
+.rr-building { object-fit: contain; }
+.rr-bar { height: .5rem; }
+
+/* Task step tables: dim steps the level filter hides */
+.rr-steps td, .rr-steps th { white-space: nowrap; }
+.rr-steps tr.rr-dim td { opacity: .45; }
+.rr-proj.rr-dim > summary { opacity: .5; }
+
+/* Project dependency graph (templates/_macros.html task_graph) */
+.rr-graph-wrap { overflow-x: auto; }
+.rr-graph { display: block; margin: 0 auto; max-width: none; }
+.rr-graph a { cursor: pointer; }
+.rr-g-node rect { fill: var(--bs-tertiary-bg); stroke: var(--bs-border-color); stroke-width: 1.2; }
+.rr-g-node text { fill: var(--bs-body-color); font-family: inherit; }
+.rr-g-name { font-size: 13px; font-weight: 600; }
+.rr-g-meta { font-size: 11px; fill: var(--bs-secondary-color) !important; }
+.rr-graph a:hover .rr-g-node rect { stroke: var(--bs-primary); stroke-width: 2; }
+.rr-g-edge { fill: none; stroke: var(--bs-secondary-color); stroke-width: 1.3; opacity: .55; }
+.rr-g-arrowhead { fill: var(--bs-secondary-color); }
+
+.card > a, a.card { color: inherit; }

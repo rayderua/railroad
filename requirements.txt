@@ -1,0 +1,4 @@
+# Build the site:
+jinja2>=3.1
+# Refresh game data from an APK (tools/extract_gamedata.py); pulls in Pillow:
+UnityPy>=1.20

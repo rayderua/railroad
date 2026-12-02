@@ -1,0 +1,7 @@
+# This folder is the root of the public GitHub Pages repo.
+# site/ is the BUILT output; GitHub Actions rebuilds and publishes it on push,
+# so it is not committed.
+site/
+__pycache__/
+*.pyc
+.DS_Store

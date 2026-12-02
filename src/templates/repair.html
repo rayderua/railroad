@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cost %}
+{% block title %}Repair stations &middot; RailRoad Wiki{% endblock %}
+{% block content %}
+<nav class="small mb-1"><a href="{{ root }}">Wiki</a> /</nav>
+<h1 class="h3">Repair stations</h1>
+<p class="text-secondary small mb-3">A repair station restores the durability of trains. Each region has its own; its levels add repair slots and speed. Regions not in the game yet are left out.</p>
+<div class="row row-cols-1 row-cols-lg-2 g-3">
+{% for st in stations %}
+<div class="col"><div class="card h-100"><div class="card-body">
+  <div class="d-flex align-items-baseline gap-2 mb-2"><b>{{ st.region }}</b>
+    <span class="small text-secondary">opens at level {{ st.open_level }}</span>
+    <span class="ms-auto small text-secondary">all levels:</span> {{ cost(st.total) }}</div>
+  <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+    <thead><tr><th>Level</th><th class="text-end">Slots</th><th class="text-end">Repair per second</th><th>Costs</th></tr></thead>
+    <tbody>
+    {% for lv in st.levels %}
+    <tr><td>{{ lv.level }}</td><td class="text-end">+{{ lv.add_slots }}</td><td class="text-end">{{ lv.durability }}</td><td>{{ cost(lv.cost) }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div></div></div>
+{% endfor %}
+</div>
+{% endblock %}

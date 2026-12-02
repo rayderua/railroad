@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import resource, cost, task_graph %}
+{% block title %}{{ name }} &middot; Story tasks &middot; RailRoad Wiki{% endblock %}
+{% block content %}
+<nav class="small mb-1"><a href="{{ root }}tasks/">Story tasks</a> /</nav>
+<h1 class="h3 mb-1">{{ name }}</h1>
+<p class="text-secondary small">
+  {% if region.unlock %}Opens at level {{ region.unlock }} after the previous region is completed &middot; {% endif %}
+  {{ projects | length }} projects &middot; {{ projects | map(attribute='steps') | map('length') | sum }} tasks
+</p>
+
+<form class="row g-2 align-items-end mb-3" id="task-filter" onsubmit="return false">
+  <div class="col-auto">
+    <label class="form-label small mb-0">Player level</label>
+    <input type="number" min="1" id="f-level" class="form-control form-control-sm" style="width:7rem" placeholder="any">
+  </div>
+  <div class="col-auto">
+    <label class="form-label small mb-0">Resource</label>
+    <select id="f-resource" class="form-select form-select-sm">
+      <option value="">all</option>
+      {% for r in resources %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button type="button" id="f-reset" class="btn btn-sm btn-outline-secondary">Reset</button></div>
+  <div class="col-12 small text-secondary" id="f-hint">Tasks above the chosen level are dimmed; pick a resource to show only the projects that use it.</div>
+</form>
+
+<details class="rr-fold mb-3" open>
+  <summary class="h5"><span class="rr-chev text-secondary">&#9662;</span> Project graph</summary>
+  {{ task_graph(graph) }}
+</details>
+
+<div id="projects">
+{% for p in projects %}
+<details class="rr-fold rr-proj card mb-2" id="proj-{{ p.id }}" data-level="{{ p.level }}"
+         data-resources="{{ p.steps | map(attribute='resource') | join(' ') }}">
+  <summary class="d-flex flex-wrap align-items-center gap-2">
+    <span class="rr-chev text-secondary">&#9662;</span>
+    {% set person = p.person %}
+    {% if person.picture %}<img src="{{ root }}img/{{ person.picture | imgpath }}" width="34" height="34" class="rr-person" alt="" loading="lazy">{% endif %}
+    <div class="me-auto">
+      <b>{{ p.name }}</b>
+      <div class="small text-secondary">{{ person.name }}</div>
+    </div>
+    <span class="small text-nowrap" title="levels of its tasks">lvl {{ p.level }}{% if p.max_level != p.level %}&ndash;{{ p.max_level }}{% endif %}</span>
+    <span class="small text-nowrap text-secondary">{{ p.steps | length }} tasks</span>
+    <span class="small text-nowrap">{{ p.exp | num }} exp</span>
+    <span class="small text-nowrap text-secondary">{{ p.keys | num }} keys</span>
+    <span class="rr-badge badge text-bg-secondary d-none"></span>
+  </summary>
+  <div class="card-body pt-0">
+    {% if p.after %}<p class="small text-secondary mb-2">Opens after: {% for r in p.after %}{{ t.task_label(r) }}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
+    <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0 rr-steps">
+      <thead><tr><th>#</th><th>Level</th><th>Deliver</th><th>Time</th><th class="text-end">Exp</th>
+        <th class="text-end">Keys</th><th class="text-end">Pass</th><th>Other</th><th>Train</th></tr></thead>
+      <tbody>
+      {% for s in p.steps %}
+      {% set rw = t.rewards(s) %}
+      <tr data-level="{{ s.level }}" data-resource="{{ s.resource }}">
+        <td class="text-secondary">{{ s.step }}</td>
+        <td>{{ s.level }}</td>
+        <td>{{ resource(t.resource(s.resource), s.amount) }}</td>
+        <td class="text-secondary">{{ s.seconds | dur if s.seconds else '—' }}</td>
+        <td class="text-end">{{ rw.exp | num }}</td>
+        <td class="text-end">{{ rw['keys'] | num }}</td>
+        <td class="text-end" title="season pass points">{{ rw.season or '' }}</td>
+        <td class="small">{% for name, amount in rw.other %}{{ amount | num }} {{ name }}{{ ", " if not loop.last }}{% endfor %}</td>
+        <td class="small">
+          {% for lt in s.loco_types or [] %}{% set x = t.loco_type(lt) %}<span style="color:{{ x.color }}">{{ x.name }}</span> {% endfor %}
+          {% if s.durability %}<span class="text-secondary" title="required durability">dur. {{ s.durability }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</details>
+{% endfor %}
+</div>
+<p class="text-secondary small d-none" id="no-match">No projects use that resource.</p>
+{% endblock %}
+{% block scripts %}<script src="{{ root }}assets/task-filter.js"></script>{% endblock %}

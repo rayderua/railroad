@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import resource, cost %}
+{% block title %}Mines &middot; RailRoad Wiki{% endblock %}
+{% block content %}
+<nav class="small mb-1"><a href="{{ root }}">Wiki</a> /</nav>
+<h1 class="h3">Mines</h1>
+<p class="text-secondary small mb-3">A mine holds up to its capacity of a resource and refills by itself; trains take the resource from it. Upgrades raise the capacity and are paid in tools.</p>
+{% for region, main, items in groups %}
+<h2 class="h5 mt-4">{{ region }}{% if not main %} <span class="badge text-bg-secondary fw-normal">event</span>{% endif %}</h2>
+{% for m in items %}
+<details class="rr-fold card mb-2" id="mine-{{ m.id }}">
+  <summary class="d-flex flex-wrap align-items-center gap-2 p-2">
+    <span class="rr-chev text-secondary">&#9662;</span>
+    {% if m.picture %}<img src="{{ root }}img/{{ m.picture | imgpath }}" width="40" height="40" class="rr-building" alt="" loading="lazy">{% endif %}
+    <div class="me-auto">
+      <b>{{ m.name }}</b> <span class="small">{{ resource(m.resource) }}</span>
+      <div class="small text-secondary">{{ m.levels | length }} levels{% if m.after %} &middot; opens after {{ m.after }}{% endif %}</div>
+    </div>
+    <span class="small text-secondary">all levels:</span> {{ cost(m.total) }}
+  </summary>
+  <div class="card-body pt-0">
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Level</th><th class="text-end">Capacity</th><th class="text-end">Refill</th>
+        <th class="text-end">Player level</th><th>Costs</th></tr></thead>
+      <tbody>
+      {% for lv in m.levels %}
+      <tr><td>{{ lv.level }}</td><td class="text-end">{{ lv.capacity | num }}</td>
+        <td class="text-end text-nowrap" title="+{{ lv.refill }} every {{ lv.refill_secs }} s">{% if lv.per_hour %}{{ lv.per_hour | num }} / h{% endif %}</td>
+        <td class="text-end">{{ lv.player_level or '' }}</td>
+        <td>{% if loop.first %}<span class="text-secondary">from the start</span>{% else %}{{ cost(lv.cost) }}{% endif %}</td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% if m.desc %}<p class="small text-secondary mt-2 mb-0">{{ m.desc }}</p>{% endif %}
+  </div>
+</details>
+{% endfor %}
+{% endfor %}
+{% endblock %}
